@@ -1,0 +1,10 @@
+01|国家卫生健康委 · 0～6岁儿童孤独症筛查干预服务规范（试行），2022|规范区分筛查、诊断、干预康复及随访，专业机构依据评估和计划提供服务。|产品供家庭和专业人员讨论生活目标。五档不用于筛查、评定严重程度或替代随访。|https://www.nhc.gov.cn/wjw/c100395/202302/1e15affdd2fa45e4a507136354161b66/files/1733795759650_44285.pdf#page=7
+02|WHO · Caregiver Skills Training，带领者手册第 1–9 节，2022|这套面向 2～9 岁发育迟缓或残障儿童家庭的材料用于有培训和督导的服务。|关注照护者如何参与家庭活动。故事、步骤和时长由本项目设计，不等同于实施 WHO 课程。|https://www.who.int/publications/i/item/9789240048935
+03|英国 NICE · CG170，建议 1.1.9 与 1.3.1|建议考虑与照护者、教师一起使用以游戏为基础的社交沟通策略，关注共同注意、参与和互惠。也强调视觉支持和感官环境调整。|把伙伴的动作写入每个场景。专业干预需要受训人员参与，游戏情节本身尚未经过验证。|https://www.nice.org.uk/guidance/cg170/chapter/recommendations
+04|ASHA · 辅助与替代沟通（AAC），Eligibility for Services|AAC 介入无先决技能要求，应结合个人需要选择沟通方式。|接受手势、图片、文字、符号、沟通设备和口语。不撤走常用工具，设备适配交给专业人员。|https://www.asha.org/practice-portal/professional-issues/augmentative-and-alternative-communication/
+05|Autism CRC · 澳大利亚儿童支持指南，阅读指南|应同时寻求孩子的同意与家长知情同意。动作、手势、声音和沟通工具都可能表达意愿。|遇到回避先暂停。参与、求助、拒绝、改主意都可以改变故事。|https://www.autismcrc.com.au/best-practice/supporting-children/guideline/reading-the-guideline
+06|Hume 等 · Evidence-Based Practices，第三代研究综述，2021|综述整理了自然情境教学、示范、视觉支持、任务分解、提示等实践类别。|一项活动只调一个条件，写明提示如何减少。综述没有验证本项目 390 个目标的顺序。|https://pmc.ncbi.nlm.nih.gov/articles/PMC8510990/
+07|Kasari 等 · JASPER 家长参与随机对照试验，2015|86 名 22～36 月龄幼儿及照护者参加。研究中的特定方案改善了共同参与，部分结果在随访或教室中可见。|分开看当下共同参与、换场景和隔时再现。年龄、带领方式与本项目不同，不能直接外推。|https://pubmed.ncbi.nlm.nih.gov/25822242/
+08|Fletcher-Watson 等 · iPad 社交沟通随机试验，2016|54 名不到 6 岁的儿童参与。孩子愿意玩，但干预后家长报告和随访时亲子游戏指标的组间差异均未达统计显著。|不能把使用时长或点中次数当作生活进步。单项研究也无法给所有数字产品下结论。|https://pubmed.ncbi.nlm.nih.gov/26503990/
+09|Sandbank 等 · 干预投入量与结果的荟萃分析，2024|纳入 144 项研究、9,038 名儿童。分干预类型后，未发现投入量与效果呈稳健的显著正相关，仍不能排除个体差异。|30 分钟只用于家庭排时间，无最低时长、补课或疗效推断。不能据此自行改变现有服务。|https://jamanetwork.com/journals/jamapediatrics/fullarticle/2819784
+10|ASHA · 儿童进食与吞咽，专业实践资料|进餐时反复咳呛、咀嚼困难等值得向医生及具备相应训练的专业人员咨询。|不在应用内指导吞咽、调整食物质地或用食物设置挑战。|https://www.asha.org/practice-portal/clinical-topics/pediatric-feeding-and-swallowing/
