@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>看呀岛 · 一张还没画完的岛图</title>
+<style>@@style.css@@</style>
+</head><body>
+@@art.svg@@
+<header><div class="wrap top">
+<a class="brand" href="#map"><svg viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="26" fill="#216656"/><path d="M6 29L28 34L48 28L39 41H17Z" fill="#ffd67f"/><path d="M26 10L24 30L11 26Z" fill="#fff9d9"/><path d="M29 13L41 26L29 30Z" fill="#f19a5e"/><circle cx="38" cy="13" r="4" fill="#ffe498"/></svg><span>看呀岛<small>HEYLOOK ISLAND</small></span></a>
+<nav aria-label="设计方案"><a href="#map">探索地图</a><a href="#story">故事与伙伴</a><a href="#skills">能力索引</a><a href="#day">每日共玩</a><a href="#board">首章分镜</a></nav>
+<a class="shortcut" href="playbook.html">玩法手册 ↗</a>
+</div></header>
+<main class="wrap">
+<section id="mapPage">
+<div class="opening row"><div><div class="eyebrow">世界设计　/　第一季</div><h1>一张还没画完的岛图</h1>
+<p>小兔寄来一艘纸船，展开后只有一条蓝色的河。沿着河，找一处你想留在画里的地方。</p></div>
+<div><div class="minor">回访预览 · 可自由切换</div><div id="ages" class="switch"></div></div></div>
+<div class="map-grid">
+<div class="island-card"><div class="landscape">
+@@island.svg@@
+<div id="pins" aria-label="八个地点"></div>
+</div>
+<div class="mobile-places" id="quick"></div>
+<div class="legend"><div class="mark" aria-hidden="true">✳</div><div id="season" aria-live="polite"></div>
+<a href="#story">读故事 →</a></div></div>
+<article class="info" id="detail" aria-live="polite"></article></div>
+<div class="row below"><span>橙点标出这次做过选择的地方。月份仅演示场景变化，和孩子的能力等级无关。</span>
+<a class="action" href="#board">试走第一章　→</a></div>
+</section>
+<section id="storyPage" class="article" hidden></section>
+<section id="skillsPage" hidden></section>
+<section id="dayPage" class="article" hidden></section>
+<section id="boardPage" hidden></section>
+</main>
+<footer class="wrap row"><span>看呀岛　/　世界观与探索地图设计　·　04</span><span>面向 3～6 岁家庭的设计示例，未经临床验证，不作诊断或疗效判断。</span><div><a href="growth.html" target="_blank" rel="noopener">家庭共玩模拟器 ↗</a>　<a href="ability-atlas.html">能力图谱</a>　<a href="playbook.html#evidence">研究依据</a>　<a href="island.json" download>地图数据</a></div></footer>
+<script type="application/json" id="data">@@DATA@@</script>
+<script>@@app.js@@</script>
+</body></html>
