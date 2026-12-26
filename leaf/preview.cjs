@@ -10,11 +10,20 @@ const out=file=>path.join(root,'output',file)
 const tmp=path.join(root,'tmp','leaf-record')
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms))
 const width=1280,height=832
+const rainWalk=process.argv.includes('--rainwalk')
+const sunset=process.argv.includes('--sunset')
+const echoStory=process.argv.includes('--echo')
+const woodland=process.argv.includes('--woodland')
+const palms=process.argv.includes('--hands')
 const highlights=process.argv.includes('--discoveries')
-const pond=process.argv.includes('--pond')
+const orchardTrip=process.argv.includes('--orchard')
+const pondStory=process.argv.includes('--pond-story')
+const waterside=process.argv.includes('--waterside')
+const pond=pondStory||waterside||process.argv.includes('--pond')
 async function capture(p){
  fs.mkdirSync(tmp,{recursive:true})
  const frames=[]
+ const stills=[]
  const client=await p.context().newCDPSession(p)
  // Match Chrome's content area to the viewport, excluding its toolbar.
  const probe=await new Promise(resolve=>{
@@ -35,34 +44,45 @@ async function capture(p){
   frames.push({file,time:metadata.timestamp})
  })
  await client.send('Page.startScreencast',{format:'jpeg',quality:95,maxWidth:width,maxHeight:height,everyNthFrame:1})
- return async()=>{
+ const finish=async()=>{
   const end=Date.now()/1000
   await client.send('Page.stopScreencast')
   if(!frames.length)throw Error('No video frames')
   const fps=30
-  const encoder=spawn('ffmpeg',['-hide_banner','-loglevel','error','-y','-f','image2pipe','-framerate',String(fps),'-c:v','mjpeg','-i','-','-pix_fmt','yuv420p','-c:v','libx264','-crf','21','-movflags','+faststart',out(pond?'leaf-pond.mp4':highlights?'leaf-discoveries.mp4':'leaf-preview.mp4')],{stdio:['pipe','inherit','inherit']})
+  const encoder=spawn('ffmpeg',['-hide_banner','-loglevel','error','-y','-f','image2pipe','-framerate',String(fps),'-c:v','mjpeg','-i','-','-pix_fmt','yuv420p','-c:v','libx264','-crf','21','-movflags','+faststart',out(rainWalk?'leaf-rainwalk.mp4':sunset?'leaf-sunset.mp4':echoStory?'leaf-echo.mp4':palms?'leaf-hands.mp4':woodland?'leaf-woodland.mp4':orchardTrip?'leaf-orchard.mp4':waterside?'leaf-waterside.mp4':pondStory?'leaf-pond-story.mp4':pond?'leaf-pond.mp4':highlights?'leaf-discoveries.mp4':'leaf-preview.mp4')],{stdio:['pipe','inherit','inherit']})
   encoder.stdin.on('error',()=>{})
   const done=once(encoder,'close')
   let i=0
-  const duration=end-frames[0].time
+  const duration=(woodland||palms?frames.at(-1).time:end)-frames[0].time
   console.log(frames.length,'frames in',duration.toFixed(1),'seconds')
   for(let f=0;f<fps*duration;f++){
    const t=frames[0].time+f/fps
    while(i+1<frames.length&&frames[i+1].time<=t)i++
-   if(!encoder.stdin.write(fs.readFileSync(frames[i].file)))await once(encoder.stdin,'drain')
+   const still=stills.find(s=>t>=s.start&&t<s.end)
+   if(!encoder.stdin.write(still?.data||fs.readFileSync(frames[i].file)))await once(encoder.stdin,'drain')
   }
   encoder.stdin.end()
   const [code]=await done
   if(code!==0)throw Error('Video export failed')
   for(const f of frames)fs.unlinkSync(f.file)
  }
+ // The browser may stop sending compositor frames while a dialog is open.
+ finish.holdPanel=async(ms,word)=>{
+   await p.locator('dialog[open]').waitFor()
+   if(word)await p.locator('[data-do="'+word+'"]').evaluate(el=>el.style.boxShadow='0 0 0 4px #d69b45')
+   const start=Date.now()/1000
+   const data=await p.screenshot({type:'jpeg',quality:95})
+   await sleep(ms)
+   stills.push({start,data,end:Date.now()/1000})
+ }
+ return finish
 }
 // Subtitles are only added to the example video, never to the child's page.
-async function waterGuide(p,act,tap){
+async function guidedPreview(p,act,tap){
  await p.addStyleTag({content:`
   body{background:#103833}
   #stage{height:calc(100% - 100px)}
-  #panel{bottom:100px}
+  #panel{bottom:100px;max-height:calc(100% - 120px)}
   #panel::backdrop{bottom:100px}
  `})
  await p.evaluate(()=>window.dispatchEvent(new Event('resize')))
@@ -77,9 +97,303 @@ async function waterGuide(p,act,tap){
    }
    el.firstChild.textContent=a;el.lastChild.textContent=b
  },[topic,line])
+ if(rainWalk){
+   await p.addStyleTag({content:'#dusk{height:calc(100% - 100px)}'})
+   await p.evaluate(()=>{textMode='off';updateText()})
+   const at=async(x,y,ms)=>tap(...await p.evaluate(([u,v])=>{
+     const f=walkFrame()
+     return [(f.x+u*f.sx)/innerWidth,(f.y+v*f.sy)/innerHeight]
+   },[x,y]),ms)
+   const wait=test=>p.waitForFunction(test,null,{timeout:9200})
+   await label('我踩到天了','碰一碰水面。等一等，那片红叶自己走上岸了。')
+   const end=await capture(p)
+   await sleep(1100);await at(428,337,2780)
+   await wait(()=>echo.walk.pose.walk===1)
+   await sleep(570)
+   await act('next',100)
+   await label('手帕下面的小脚','碰一下木夹，再掀开叶子。原来是它！')
+   await sleep(960);await at(922,118,1540);await at(731,407,1770)
+   await act('next',100)
+   await label('桥矮了半片叶子','点点小鸭，让它把帽子放低。')
+   await sleep(940);await at(566,419,2120)
+   await act('say',100);await act('again',130)
+   await label('换个办法','也可以把桥搭高。你用手臂搭一座，让她来抬。')
+   await sleep(760);await at(1048,623,2680)
+   await act('next',100)
+   await label('红灯停','用手指在桌上走。她碰灯，你也定住。')
+   await sleep(1250);await at(952,138,1320)
+   await wait(()=>echo.walk.phase==='waiting')
+   await label('她来指挥你','点「我想说」，选一张图卡。她选了走，你就走两步。')
+   await act('say',150);await end.holdPanel(1950,'signal-go');await act('signal-go',1550)
+   await label('绿灯走','小鸭走完了。再碰一下灯柱，小巴就出发。')
+   await sleep(520);await at(952,210,2400)
+   await act('next',90)
+   await label('影子戏','手帕变成了幕布。小鸭走近灯，影子大得装不下了。')
+   await sleep(1160);await at(760,608,1760);await at(420,575,1390)
+   await label('两只脚回家','书合上了。让两根手指在自己的手背上，轻轻走两步。')
+   await act('next',6790)
+   await end()
+   return
+ }
+ if(echoStory){
+   const at=(x,y,ms)=>tap(x,y*(height-100)/height,ms)
+   const wait=test=>p.waitForFunction(test,null,{timeout:9500})
+   await p.evaluate(()=>{textMode='off';updateText()})
+   await label('手心藏叶子','点一下，把叶子递过去。也可以用手拖。')
+   const end=await capture(p)
+   await sleep(760)
+   await at(.316,.515,1250)
+   await label('露出一点儿','碰一碰手心，把叶子藏起来。你也可以试着藏起拇指。')
+   await at(.665,.611,460)
+   await wait(()=>echo.closed&&echo.fold===1)
+   await sleep(990)
+   await p.screenshot({path:out('leaf-peek.png'),clip:{x:0,y:0,width,height:height-100}})
+   await at(.59,.398,1050)
+   await wait(()=>!echo.closed&&echo.fold===0)
+   await label('水珠滑梯','点篮子去果园。按住另一片叶子，等她送来水珠。')
+   await at(.212,.707,1800)
+   const client=await p.context().newCDPSession(p)
+   const send=(type,touchPoints)=>client.send('Input.dispatchTouchEvent',{type,touchPoints})
+   const held={x:1045,y:322,id:1},leaf={x:538,y:354,id:2}
+   await send('touchStart',[held]);await sleep(530)
+   await send('touchStart',[held,leaf]);await sleep(200);await send('touchEnd',[leaf])
+   await wait(()=>echo.drop==='caught')
+   await label('我接住了','你一松手，水珠就落进盘子。点水圈去池塘。')
+   await sleep(920);await send('touchEnd',[]);await sleep(1210)
+   await at(.635,.674,1150)
+   await label('谁把叶子推回来了？','这边点水，另一边也起了一圈波。')
+   await at(.3,.58,340);await at(.234,.59,250);await at(.219,.533,600)
+   await wait(()=>echo.stage==='tail')
+   await label('露出一点儿','叶子底下多了一条小尾巴。她接下来会碰哪里？')
+   await sleep(1110);await at(.478,.557,1540)
+   await p.screenshot({path:out('leaf-echo.png'),clip:{x:0,y:0,width,height:height-100}})
+   await at(.325,.59,2210)
+   await wait(()=>echo.stage==='offer'&&!fish.path)
+   await label('小鱼先来','碰一碰它带来的叶子。这回，想送回哪一片？')
+   await at(.61,.379,2200)
+   await wait(()=>echo.stage==='pair')
+   await label('两片都留下','把叶子拖到一起，变成一只蝴蝶。')
+   await p.mouse.move(width*.655,(height-100)*.6);await p.mouse.down()
+   await p.mouse.move(width*.325,(height-100)*.583,{steps:39});await p.mouse.up()
+   await wait(()=>echo.wings)
+   await sleep(1210)
+   await act('next',630)
+   await label('没有字的小书','翻开这一页，演一遍刚刚发生的事。')
+   await at(.58,.5,1060)
+   await at(.682,.508,2360)
+   await act('next',1080)
+   await end()
+   return
+ }
+ if(palms){
+   const end=await capture(p)
+   const client=await p.context().newCDPSession(p)
+   const send=(type,touchPoints)=>client.send('Input.dispatchTouchEvent',{type,touchPoints})
+   const touch=async(id,ms)=>tap(...await p.evaluate(i=>[items[i].x,items[i].y*H/innerHeight],id),ms)
+   const points=()=>p.evaluate(()=>items.map(l=>({id:l.id+1,x:l.x*W,y:l.y*H})))
+   const landed=()=>p.waitForFunction(()=>grove.palms&&items.every(p=>!p.flight&&Math.abs(p.x-home(p).x)<.008))
+   await label('从翻叶子开始','她想一直点，就让她接着玩。右边多了一只手。')
+   await sleep(620);await touch(0,1440);await touch(0,1840)
+   await label('伸手接','你按住右边的手心，等她挑一片。')
+   const receiver=await p.evaluate(()=>({x:palmSpot(true)[0]*W,y:palmSpot(true)[1]*H,id:3}))
+   const [,gold]=await points()
+   await send('touchStart',[receiver]);await sleep(1450)
+   await send('touchStart',[receiver,gold]);await sleep(240)
+   await send('touchEnd',[gold]);await send('touchEnd',[])
+   await landed();await sleep(380)
+   await label('一片给你','她选了银杏叶。你可以说「我接住啦」。')
+   await p.locator('#stage').screenshot({path:out('leaf-hands.png')})
+   await sleep(2300)
+   await label('让她带着玩','她先点自己的叶子。等叶子落下，你也学着抛一次。')
+   await touch(0,2700);await landed();await touch(1,2630);await landed()
+   await label('一起举起来','她按住一片，你可以跟着举起另一片。')
+   const [left,right]=await points()
+   await send('touchStart',[left]);await sleep(1140)
+   await send('touchStart',[left,right]);await sleep(1470)
+   await label('换手心','趁第一片还在空中，松开第二片。看看叶子落在哪儿。')
+   await send('touchEnd',[left]);await sleep(480);await send('touchEnd',[])
+   await landed();await sleep(1340)
+   await label('慢慢来也行','把叶子拖到对面，也能换手。')
+   const [red,yellow]=await points()
+   await p.mouse.move(yellow.x,yellow.y);await p.mouse.down()
+   for(let i=1;i<=32;i++){
+     await p.mouse.move(yellow.x+(red.x-yellow.x)*i/32,yellow.y-95*Math.sin(i/32*Math.PI))
+     await sleep(30)
+   }
+   await p.mouse.up();await landed()
+   await label('停一停','把手放下来。她想再递一片，还是要拉你的手一起玩？')
+   await sleep(3250)
+   await end()
+   return
+ }
+ if(woodland){
+   const end=await capture(p)
+   const touch=async(id,ms)=>tap(...await p.evaluate(i=>[items[i].x,items[i].y*H/innerHeight],id),ms)
+   const still=name=>p.locator('#stage').screenshot({path:out('leaf-'+name+'.png')})
+   await label('从熟悉的开始','她想翻叶子，就让她照常翻两次。')
+   await sleep(730)
+   await touch(0,1410)
+   await touch(0,650)
+   await label('小客人来了','字收起来了。看看她先发现小叶子，还是瓢虫。')
+   await sleep(2520)
+   await still('beetle')
+   await label('飞给你','点有瓢虫的那片叶子，它就会飞到另一边。')
+   await touch(0,2870)
+   await label('你来回应','学她的动作，轻轻点一下，送回去。')
+   await sleep(630)
+   await touch(1,2380)
+   await label('停一停','再飞过来时，等一等。她拉你的手，就陪她一起点。')
+   await touch(0,3380)
+   await touch(1,1950)
+   await label('一起起风','你按住一片，她碰另一片。用一只手把两片拖到一起也行。')
+   const client=await p.context().newCDPSession(p)
+   const send=(type,touchPoints)=>client.send('Input.dispatchTouchEvent',{type,touchPoints})
+   const [a,b]=await p.evaluate(()=>items.map(p=>({x:p.x*W,y:p.y*H,id:p.id+1})))
+   await send('touchStart',[b]);await sleep(470)
+   await send('touchStart',[b,a]);await sleep(230)
+   await send('touchEnd',[]);await sleep(1210)
+   await still('breeze')
+   await sleep(3010)
+   await end()
+   return
+ }
+ if(orchardTrip){
+   const end=await capture(p)
+   const hit=async(f,time)=>tap(...await p.evaluate(f),time)
+   const still=name=>p.locator('#stage').screenshot({path:out('leaf-'+name+'.png')})
+   await label('从一个开始','只要碰一下红苹果，就能看到它落进篮子。')
+   await sleep(1400)
+   await hit(()=>{const [x,y]=treeSpot(0);return [x,y*H/innerHeight]},2050)
+   await label('让他挑','愿意多玩一步，就让他自己挑一颗。指一指也可以。')
+   await act('crop',1180)
+   await still('orchard')
+   await hit(()=>{const [x,y]=treeSpot(2);return [x,y*H/innerHeight]},1400)
+   await label('你摘我接','你按住篮子，他摘苹果。停一下，看他会不会邀请你再来。')
+   const client=await p.context().newCDPSession(p)
+   const send=(type,touchPoints)=>client.send('Input.dispatchTouchEvent',{type,touchPoints})
+   const [basket,apple]=await p.evaluate(()=>[basketSpot(),treeSpot(1)].map(([x,y],i)=>({x:x*W,y:y*H,id:i+1})))
+   await send('touchStart',[basket])
+   for(let i=0;i<17;i++){
+     basket.x+=9
+     await send('touchMove',[basket]);await sleep(32)
+   }
+   await sleep(660)
+   await send('touchStart',[basket,apple]);await sleep(270);await send('touchEnd',[apple])
+   await sleep(1130);await send('touchEnd',[])
+   await p.waitForFunction(()=>orchard.last.type==='basket',null,{timeout:2200})
+   await label('带着它走','点篮子。看，刚才的青苹果也跟过来了。')
+   await sleep(820)
+   await hit(()=>{const [x,y]=basketSpot();return [x,y*H/innerHeight]},2150)
+   await label('洗一洗','点一下能冲水，来回搓也可以。')
+   await act('tap',870)
+   const [x,y]=await p.evaluate(()=>{const [x,y]=appleSpot();return [x*W,y*H]})
+   await p.mouse.move(x,y);await p.mouse.down()
+   for(const dx of [75,-59,62,-42,0])await p.mouse.move(x+dx,y,{steps:13})
+   await p.mouse.up();await sleep(620)
+   await still('wash')
+   await sleep(550)
+   await act('tap',790)
+   await label('表达','他把你的手拉过去时，可以先回应，也可以示范「帮帮我」。')
+   await act('say',100);await end.holdPanel(1860,'word-help')
+   await act('word-help',1550)
+   await hit(()=>{const [x,y]=appleSpot();return [x,y*H/innerHeight]},1330)
+   await label('分一分','一个苹果分成两半。让他选放在哪里。')
+   await act('path-picnic',1300)
+   await hit(()=>{const [x,y]=appleSpot();return [x,y*H/innerHeight]},1950)
+   await label('分享','他把一半放到你这边时，可以说「我收到了」。')
+   await hit(()=>{const [x,y]=plateSpot(1);return [x,y*H/innerHeight]},1920)
+   await hit(()=>{const [x,y]=plateSpot(0);return [x,y*H/innerHeight]},1120)
+   await still('picnic')
+   await sleep(1100)
+   await label('家长引导','留意你回应后他做了什么。盘子里的结果交给孩子决定。')
+   await act('family',100)
+   await end.holdPanel(4110);await end()
+   return
+ }
+ if(waterside){
+   const end=await capture(p)
+   const point=async(f,time)=>tap(...await p.evaluate(f),time)
+   const leaf=()=>[items[0].x,items[0].y*H/innerHeight]
+   const drop=()=>{const [x,y]=dropPoint(pond.drops[0]);return [x,y*H/innerHeight]}
+   const still=name=>p.locator('#stage').screenshot({path:out('leaf-'+name+'.png')})
+   await label('去水边','喜欢点水就先点水。想换个玩法，随时可以选。')
+   await tap(.67,.46,1930)
+   await act('visit-float',580)
+   await label('漂给你','轻轻点一下，等叶子漂到另一边。')
+   await point(leaf,2060)
+   await label('轮流','「我收到了，给你。」把叶子漂回去，停下自己的手。')
+   await point(leaf,2480)
+   await act('extra',1080)
+   await still('float')
+   await label('一起放','一人按住一片。他先放，你跟着放。')
+   await p.keyboard.down('a');await sleep(480);await p.keyboard.down('l')
+   await sleep(940)
+   await p.keyboard.up('a');await sleep(350);await p.keyboard.up('l')
+   await sleep(1660)
+   await act('visit',630)
+   await label('接雨滴','等雨滴落稳，碰一碰，看两颗水珠变成一颗。')
+   await act('visit-rain',2020)
+   await still('rain')
+   await point(drop,1650)
+   await label('先后顺序','再点一下。水珠滚下去时，他会先看向哪里？')
+   await point(drop,2850)
+   await act('visit',740)
+   await label('小鸭子一家','点一下水，看看小鸭往哪里游。')
+   await act('visit-ducks',2320)
+   await tap(.34,.49,1870)
+   await label('模仿','小鸭抖一抖，我们也轻轻抖抖肩。')
+   await point(()=>{const b=pond.birds[0];return [b.x,(b.y*H-.27*birdWidth(b))/innerHeight]},2370)
+   await label('一起看','请鸭妈妈来。妈妈在前面，小鸭跟在后面。')
+   await act('flock',3060)
+   await still('ducks')
+   await label('找一找','一只小鸭藏起来了。先等一等，看他在哪里找。')
+   await act('duckSeek',3270)
+   await act('lily',2190)
+   await label('家长引导','打开右上角的引导，看看刚才这段游戏可以观察什么。')
+   await act('family',140)
+   await end.holdPanel(4200)
+   await end()
+   return
+ }
  await act('fish',70)
  await p.waitForFunction(()=>fish?.nudged)
  const end=await capture(p)
+ if(pondStory){
+   await label('躲猫猫','点一下荷叶，小鱼藏起来了。')
+   await sleep(840)
+   await act('lily',2140)
+   await label('找一找','等一等，看他会不会发现那条摇动的尾巴。')
+   await sleep(1950)
+   await tap(...await p.evaluate(()=>[fish.x-.38*fish.size*U/W,(fish.y*H+.08*fish.size*U)/innerHeight]),1700)
+   await label('一起喂鱼','你按住碗说「我来拿」，让他选个地方撒鱼食。')
+   const client=await p.context().newCDPSession(p)
+   const send=(type,touchPoints)=>client.send('Input.dispatchTouchEvent',{type,touchPoints})
+   const bowl=await p.locator('[data-do="food-grain"]').boundingBox()
+   const hand={x:bowl.x+bowl.width/2,y:bowl.y+bowl.height/2,id:1}
+   const child={x:612,y:395,id:2}
+   await sleep(830)
+   await send('touchStart',[hand]);await sleep(1470)
+   await send('touchStart',[hand,child]);await sleep(190);await send('touchEnd',[child])
+   await sleep(530);await send('touchEnd',[])
+   await p.waitForFunction(()=>pondAction?.args.shared,null,{timeout:2400})
+   await sleep(750)
+   await label('一起发现','「看，大鱼来了。」停一会儿，让他看看新来的朋友。')
+   await sleep(2900)
+   await tap(...await p.evaluate(()=>[pond.gold.x,pond.gold.y*H/innerHeight]),1000)
+   await p.locator('#stage').screenshot({path:out('leaf-pond-story.png')})
+   await sleep(930)
+   await label('给你看','点「给你看」，两条鱼就停在这儿了。')
+   await act('share',80);await end.holdPanel(2550);await act('close',420)
+   await label('表达','他想继续时，你可以点一下「还要」，也可以直接回应他的手势。')
+   await sleep(850)
+   await act('say',80);await end.holdPanel(1800,'word-more');await act('word-more',1950)
+   await label('选择','这次换成绿片，点一下小鱼。')
+   await act('food-flake',1250);await touchFish(2850)
+   await label('家长引导','点右上角，看这一幕怎么玩、观察什么、有什么意义。')
+   await sleep(1400);await act('family',80);await end.holdPanel(3600)
+   await end()
+   return
+ }
  await label('跟着兴趣','他点鱼，泡泡出来了。你可以轻声说「泡泡」。')
  await sleep(480)
  await touchFish(1000)
@@ -110,11 +424,31 @@ async function waterGuide(p,act,tap){
 }
 async function preview(p){
  p.on('pageerror',e=>console.error(e))
- await p.goto(pathToFileURL(path.join(root,'leaf.html')).href+(pond?'#pond':''))
+ await p.goto(pathToFileURL(path.join(root,'leaf.html')).href+(rainWalk?'#puddle':sunset?'#throw':echoStory?'#peek':woodland||palms?'#sun':orchardTrip?'#orchard':pond?'#pond':''))
  await p.waitForFunction(()=>typeof renderScene==='function')
  await sleep(780)
- if(!highlights&&!pond)await p.screenshot({path:out('leaf.png')})
- await p.evaluate(()=>{
+ if(sunset){
+   // Show the last few seconds of a visit without a real five-minute pre-roll.
+   const end=await capture(p)
+   await p.evaluate(()=>{visit.seconds=294;startCounting()})
+   await sleep(1410)
+   await p.touchscreen.tap(width*.50,height*.665)
+   await p.locator('#dusk').waitFor({timeout:9000})
+   await sleep(2180)
+   await p.screenshot({path:out('leaf-sunset.png')})
+   await sleep(7300)
+   await p.screenshot({path:out('leaf-closed.png')})
+   await sleep(720)
+   await p.locator('[data-do="afterPlay"]').tap()
+   await end.holdPanel(3400)
+   await p.screenshot({path:out('leaf-outside.png')})
+   await p.locator('dialog [data-do="tab-4"]').first().tap()
+   await end.holdPanel(3000)
+   await end()
+   return
+ }
+ if(!rainWalk&&!echoStory&&!highlights&&!pond&&!orchardTrip&&!woodland&&!palms)await p.screenshot({path:out('leaf.png')})
+ await p.evaluate(pondStory=>{
    function show(x,y){
      const el=document.createElement('div')
      el.style.cssText='position:fixed;pointer-events:none;z-index:99;transform:translate(-50%,-50%);width:49px;height:49px;border-radius:50%;border:3px solid #fff8d6;box-shadow:0 1px 10px #52351e73;background:#fff8d659'
@@ -122,12 +456,12 @@ async function preview(p){
      document.body.append(el)
      el.animate([{opacity:.85,scale:.68},{opacity:.9,scale:1,offset:.35},{opacity:0,scale:1.3}],{duration:620}).onfinish=()=>el.remove()
    }
-   document.addEventListener('pointerdown',e=>{if(e.target.tagName==='CANVAS')show(e.clientX,e.clientY)})
- })
+   document.addEventListener('pointerdown',e=>{if(e.target.tagName==='CANVAS'||pondStory&&!e.target.closest('dialog'))show(e.clientX,e.clientY)})
+ },rainWalk||echoStory||pondStory||waterside||orchardTrip||woodland||palms)
  const act=async(name,time=850)=>{await p.locator('[data-do="'+name+'"]:visible').last().click();await sleep(time)}
  const tap=async(x,y,time=980)=>{await p.mouse.click(x*width,y*height);await sleep(time)}
- if(pond){
-   await waterGuide(p,act,tap)
+ if(rainWalk||echoStory||pond||orchardTrip||woodland||palms){
+   await guidedPreview(p,act,tap)
    return
  }
  if(highlights){
@@ -193,6 +527,6 @@ async function preview(p){
 }
 ;(async()=>{
  const b=await chromium.launch({channel:'chrome'})
- try{await preview(await b.newPage({viewport:{width,height},deviceScaleFactor:1}))}
+ try{await preview(await b.newPage({viewport:{width,height},deviceScaleFactor:1,hasTouch:rainWalk||sunset||echoStory||pondStory||waterside||orchardTrip||woodland||palms}))}
  finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

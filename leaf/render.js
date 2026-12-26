@@ -13,6 +13,15 @@ function resize(){
   ratio=Math.min(devicePixelRatio||1,2,2100/Math.max(W,H))
   canvas.width=Math.round(W*ratio);canvas.height=Math.round(H*ratio)
 }
+function clearSurface(layer=$('surface')){
+  if(layer.width!==canvas.width||layer.height!==canvas.height){
+    layer.width=canvas.width;layer.height=canvas.height
+  }
+  const ctx=layer.getContext('2d')
+  ctx.setTransform(ratio,0,0,ratio,0,0)
+  ctx.clearRect(0,0,W,H)
+  return ctx
+}
 
 // Each leaf is a flexible surface in local space. Pitch, roll and perspective
 // affect both its profile and the light on its two sides.
@@ -74,10 +83,31 @@ varying vec2 uv;
 uniform sampler2D tex;
 uniform vec2 viewport;
 uniform vec4 waves[6];
-uniform vec4 swimmer;
-uniform sampler2D koi;
-uniform float phase;
+uniform vec4 smallFish,bigFish;
+uniform sampler2D koi,gold;
+uniform float phase,bigPhase;
 uniform float t;
+vec3 swimColor(vec3 surface,vec4 swimmer,sampler2D skin,float beat,vec2 q,vec2 scale,vec2 delta){
+  if(swimmer.w>0.){
+    vec2 along=vec2(cos(swimmer.z),sin(swimmer.z));
+    vec2 across=vec2(-along.y,along.x);
+    vec2 offset=((uv-swimmer.xy)*scale+delta*.32)/swimmer.w;
+    vec2 fishUV=vec2(.5-dot(offset,along),.5-2.*dot(offset,across));
+    if(any(greaterThan(abs(fishUV-.5),vec2(.58,.77))))return surface;
+    float u=clamp(fishUV.x,0.,1.);
+    fishUV.y+=sin(beat-5.*u)*(.019+.178*u*u*u);
+    fishUV.y+=.15*sin(beat*1.1)*exp(-130.*(u-.34)*(u-.34))*(fishUV.y-.5);
+    vec4 pigment=texture2D(skin,fishUV);
+    vec2 shade=fishUV+vec2(dot(vec2(-.038,.082),along),dot(vec2(-.07,.14),across));
+    float shadow=texture2D(skin,shade).a+texture2D(skin,shade+vec2(.013,.024)).a
+                +texture2D(skin,shade+vec2(-.015,.016)).a+texture2D(skin,shade-vec2(.003,.03)).a;
+    surface*=1.-shadow*.047;
+    vec3 waterColor=mix(pigment.rgb,vec3(.08,.37,.38),.095);
+    waterColor*=1.+.026*sin(101.*q.y+t)+.024*cos(73.*q.x+18.*q.y-t);
+    surface=mix(surface,waterColor,pigment.a*.9);
+  }
+  return surface;
+}
 void main(){
   vec2 scale=viewport/min(viewport.x,viewport.y);
   vec2 q=uv*scale;
@@ -96,24 +126,8 @@ void main(){
   vec2 crop=viewport/vec2(4.,3.);
   vec2 v=.5+(uv-.5)*crop/max(crop.x,crop.y);
   vec3 surface=texture2D(tex,v+delta).rgb;
-  if(swimmer.w>0.){
-    // Bend the tail progressively along the spine, keeping the nose anchored.
-    vec2 along=vec2(cos(swimmer.z),sin(swimmer.z));
-    vec2 across=vec2(-along.y,along.x);
-    vec2 offset=((uv-swimmer.xy)*scale+delta*.32)/swimmer.w;
-    vec2 fishUV=vec2(.5-dot(offset,along),.5-2.*dot(offset,across));
-    float u=clamp(fishUV.x,0.,1.);
-    fishUV.y+=sin(phase-5.*u)*(.019+.178*u*u*u);
-    fishUV.y+=.15*sin(phase*1.1)*exp(-130.*(u-.34)*(u-.34))*(fishUV.y-.5);
-    vec4 pigment=texture2D(koi,fishUV);
-    vec2 shade=fishUV+vec2(dot(vec2(-.038,.082),along),dot(vec2(-.07,.14),across));
-    float shadow=texture2D(koi,shade).a+texture2D(koi,shade+vec2(.013,.024)).a
-                +texture2D(koi,shade+vec2(-.015,.016)).a+texture2D(koi,shade-vec2(.003,.03)).a;
-    surface*=1.-shadow*.047;
-    vec3 waterColor=mix(pigment.rgb,vec3(.08,.37,.38),.095);
-    waterColor*=1.+.026*sin(101.*q.y+t)+.024*cos(73.*q.x+18.*q.y-t);
-    surface=mix(surface,waterColor,pigment.a*.9);
-  }
+  surface=swimColor(surface,bigFish,gold,bigPhase,q,scale,delta);
+  surface=swimColor(surface,smallFish,koi,phase,q,scale,delta);
   gl_FragColor=vec4(surface+clamp(shine,-.28,.28),1.);
 }`
 function renderer(){
@@ -146,13 +160,15 @@ function renderer(){
   gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.STATIC_DRAW)
   gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0)
   for(const [name,img] of Object.entries(textures)){
-    if(['sky','path','ground'].includes(name))continue
+    if(!['koi','gold','water',...kinds,...kinds.map(k=>k+'Shade')].includes(name))continue
     const tex=maps[name]=gl.createTexture()
     gl.bindTexture(gl.TEXTURE_2D,tex)
     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img)
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR)
     for(const wrap of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,wrap,gl.CLAMP_TO_EDGE)
   }
+  gl.activeTexture(gl.TEXTURE2)
+  gl.bindTexture(gl.TEXTURE_2D,maps.gold)
   gl.activeTexture(gl.TEXTURE1)
   gl.bindTexture(gl.TEXTURE_2D,maps.koi)
   gl.activeTexture(gl.TEXTURE0)
@@ -167,9 +183,13 @@ function renderer(){
       gl.uniform2f(water.viewport,W,H)
       gl.uniform1f(water.t,reduced?-1:time%500)
       gl.uniform1i(water.koi,1)
+      gl.uniform1i(water.gold,2)
       gl.uniform1f(water.phase,fish?.phase||0)
-      if(fish)gl.uniform4f(water.swimmer,fish.x,fish.y,fish.angle,fish.size*U/Math.min(W,H))
-      else gl.uniform4f(water.swimmer,0,0,0,0)
+      gl.uniform1f(water.bigPhase,pond.gold?.phase||0)
+      for(const [key,f] of [[water.smallFish,fish],[water.bigFish,pond.gold]]){
+        if(f)gl.uniform4f(key,f.x,f.y,f.angle,f.size*U/Math.min(W,H))
+        else gl.uniform4f(key,0,0,0,0)
+      }
       const list=new Float32Array(24)
       ripples.forEach((r,i)=>list.set(r,i*4))
       gl.uniform4fv(water.waves,list)
@@ -198,11 +218,12 @@ function flatRenderer(){
   const ctx=canvas.getContext('2d')
   return (items,time,ripples,wet)=>{
     ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,W,H)
-    if(wet&&fish){
-      const length=fish.size*U
-      ctx.save();ctx.translate(fish.x*W,fish.y*H);ctx.rotate(fish.angle-PI)
+    if(wet&&fish)for(const f of [pond.gold,fish]){
+      if(!f)continue
+      const length=f.size*U
+      ctx.save();ctx.translate(f.x*W,f.y*H);ctx.rotate(f.angle-PI)
       ctx.globalAlpha=.87
-      ctx.drawImage(textures.koi,-length/2,-length/4,length,length/2)
+      ctx.drawImage(f===fish?textures.koi:textures.gold,-length/2,-length/4,length,length/2)
       ctx.restore()
     }
     if(wet)for(const [x,y,t,power] of ripples){

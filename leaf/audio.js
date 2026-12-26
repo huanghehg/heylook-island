@@ -56,11 +56,11 @@ function trySound(narrator=false){
   if(narrator&&!levels.voice){levels.voice=.4;save()}
   settings()
   $('sound').innerHTML=icon('sound')
-  if(narrator)readAloud(page===5?sentence():$('line').textContent,'sample')
+  if(narrator)readAloud(page===5?sentence():$('line').textContent||sentence(),'sample')
   else tone(370,'touch',true)
 }
 function soundGate(){
-  const active=enabled&&!document.hidden
+  const active=enabled&&!document.hidden&&!visit.end
   const on=active&&!$('panel').open
   if(audio){
     master.gain.setTargetAtTime(on?.72:0,audio.currentTime,on?.085:.034)

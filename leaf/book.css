@@ -209,10 +209,15 @@ li button{margin:.2em 0;text-align:left;width:100%;justify-content:start;white-s
   .moment canvas{max-height:42vh}
 }
 #foam{position:absolute;pointer-events:none}
-[data-do="family"] span{display:none}
-@media(min-width:680px){
-  [data-page="4"] header button[data-do="family"]{width:auto;padding:0 1.1em;gap:.4em}
-  [data-page="4"] [data-do="family"] span{display:inline}
+header .bar button[data-do="family"]{width:auto;padding:0 1em;gap:.42em}
+[data-do="family"] b{font-weight:inherit}
+@media(max-width:480px){
+  header .bar button[data-do="family"]{padding:0 .72em}
+  [data-do="family"] b{display:none}
+}
+@media(max-width:355px){
+  header .bar button[data-do="family"]{width:var(--round);padding:0}
+  [data-do="family"] span{display:none}
 }
 .pondSymbol{display:grid;place-items:center;border-radius:17%;width:3em;height:2.45em;color:#f2ffff;background:linear-gradient(150deg,#457b7a,#226068 65%,#528877);overflow:hidden}
 .pondSymbol img{width:92%;transform:rotate(-18deg)}
@@ -220,16 +225,54 @@ li button{margin:.2em 0;text-align:left;width:100%;justify-content:start;white-s
 .phrases .pondSymbol{font-size:1.35em}
 #line:has(.pondSymbol){border-radius:14px;background:#123c3bbb;padding:.22em .6em .22em .25em;gap:.5em}
 #line .pondSymbol{font-size:.72em}
-.pondHelp p{line-height:1.6;font-size:.94em}
-.tipRow{display:grid;grid-template-columns:auto 1fr auto;text-align:left;white-space:normal;width:100%;line-height:1.6;font-size:.96em;gap:1em;padding:.72em 1em;border-radius:16px;margin:.52em 0}
-.tipRow b{letter-spacing:.08em;white-space:nowrap}
-.tipRow svg{width:1em}
-.tipRow:nth-of-type(1){background:#d8e8e47a}
-.tipRow:nth-of-type(2){background:#fee4b660}
-.tipRow:nth-of-type(3){background:#d7e6c762}
-.tipRow:hover{color:var(--ink);border-color:#577b66}
-@media(max-width:640px){
-  .tipRow{gap:.6em;padding:.78em}
+dialog.familyGuide{width:min(94vw,816px);max-height:94%;padding:clamp(16px,3vh,28px) clamp(16px,3vw,30px)}
+.familyGuide .dialogHead{gap:12px;margin-bottom:1em}
+.familyGuide h2{font-size:1.46em;letter-spacing:.06em}
+.familyGuide p{font-weight:400}
+.familyGuide summary{cursor:pointer;padding:.7em 0}
+.guideTabs{display:flex;gap:2px;padding:4px;background:#ebeada;border-radius:28px}
+.guideTabs button{min-height:44px}
+.guideTabs button:not(.green):not(:hover){background:none;border-color:transparent}
+.familyGuide .pick{display:grid;grid-template-columns:2fr 3fr;margin:0 0 .8em}
+.familyGuide .pick span{min-width:0;position:relative}
+.familyGuide .pick span:after{content:"";position:absolute;right:1em;top:38%;width:.44em;height:.44em;transform:rotate(45deg);border:solid currentColor;border-width:0 2px 2px 0;pointer-events:none}
+.familyGuide select{-webkit-appearance:none;appearance:none;width:100%;max-width:none;min-height:48px;font-size:1em;font-weight:600;background:#fffdf5;padding:0 2.1em 0 .85em}
+.sceneFocus{font:600 1.14em/1.6 var(--serif);margin:.5em .15em .7em}
+.familyGuide .guideContext{font-size:.9em;margin:-.5em .15em .8em}
+.guideSteps{display:grid;gap:10px}
+.guideRow{display:grid;grid-template-columns:7em 1fr;gap:.9em;padding:.82em 1em;border-radius:17px;background:#e3eddc}
+.guideRow:nth-child(2){background:#dfeeea;color:#245955}
+.guideRow:nth-child(3){background:#f6e9ce;color:#714d21}
+.guideRow h3{display:flex;align-items:center;align-self:start;gap:.42em;margin:0;font-size:1em;line-height:1.6;white-space:nowrap}
+.guideRow h3 svg{width:1.26em;height:1.26em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.guideRow p{margin:0;color:#303d33;line-height:1.6}
+.guideRow .sayExample{color:#385e41;font-weight:600;margin-top:.27em}
+.targets{display:flex;gap:6px;flex-wrap:wrap;margin-top:.55em}
+.targetLink.reverse{font-size:.86em;min-height:44px;padding:0 .76em;gap:.34em}
+.targetLink:not(:hover){background:#fffaf0ad;border-color:#815b283b}
+.targetLink svg{width:1em;height:1em}
+.guideFoot{display:flex;align-items:center;justify-content:space-between;margin-top:.8em;gap:8px}
+.guideFoot label{margin:0;gap:.55em;font-size:.92em;cursor:pointer}
+.guideFoot input{margin:0;appearance:auto;accent-color:#375d44;width:21px;height:21px;flex:none}
+.guideFoot button{font-size:1em;padding:0 1.4em}
+.familyGuide .fine{font-size:.8em;color:#686552;margin:.7em 0 0;line-height:1.5}
+@media(max-height:740px){
+  .familyGuide{font-size:16px}
+  .guideRow{padding:.65em .9em}
+  .guideSteps{gap:7px}
+}
+@media(max-width:700px){
+  dialog.familyGuide{padding:16px;border-radius:22px;font-size:16px}
+  .familyGuide .dialogHead{flex-wrap:wrap;gap:8px;margin-bottom:10px}
+  .guideTabs{order:1;width:100%}
+  .guideTabs button{padding:0 .24em;flex:1}
+  .guideRow{grid-template-columns:1fr;gap:5px;padding:.78em .9em}
+  .guideFoot label{font-size:.87em}
+  .guideFoot button{font-size:.92em;padding:0 .85em}
+}
+@media(max-width:540px){
+  .familyGuide .pick{grid-template-columns:1fr;gap:7px}
+  .guideFoot label span span{display:block;font-size:.92em}
 }
 .narrator{border-radius:18px;background:#e6ebd9a1;padding:1em}
 .narrator p{margin:.7em 0 0}
@@ -239,4 +282,247 @@ dialog:has(.narrator) input[type=range]{width:75%}
 @media(max-width:480px){
   .narrator{padding:.8em}
   .narrator button{font-size:.85em}
+}
+#surface,#palms{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+main #lily,main #lily:hover{position:absolute;padding:0;border:none;transform:translate(-50%,-50%);background:none;backdrop-filter:none;-webkit-backdrop-filter:none;touch-action:manipulation;color:#fffee8}
+#lily span{position:absolute;bottom:0;display:flex;align-items:center;gap:.35em;font-size:.87em;padding:.32em .84em;border-radius:2em;background:#10362bbe;box-shadow:0 2px 12px #10362729}
+#lily:active span{transform:scale(.95)}
+[data-page="4"] #tools{top:79.7%}
+#tools .bowl{color:var(--paper);padding:0 1.12em 0 .2em;background:#173b34ad;border-color:#fffbea8a;gap:.44em;touch-action:none}
+.bowl img{width:clamp(48px,7.2vh,82px);margin:-.22em 0;filter:drop-shadow(0 2px 2px #06222288);pointer-events:none;-webkit-user-drag:none}
+#tools .bowl[aria-pressed="true"]{background:var(--paper);color:#30462e;box-shadow:0 0 0 4px #f3d58c77}
+#tools .bowl span{min-width:3em}
+.pondSymbol img.grain{height:2em;width:2em;transform:none}
+.pondSymbol img.koi{width:64%}
+.pondCards{grid-template-columns:repeat(3,1fr)}
+.pondCards button{height:clamp(75px,13vh,122px)}
+.pondCards:has(.gold) button:last-child{grid-column:1/-1;height:52px;flex-direction:row}
+.pondCards:has(.gold) button:last-child svg{width:1.45em}
+[data-page="4"] #left [data-do="share"]{background:#fff5dce6;color:#2b493a}
+@media(max-width:985px){
+  [data-page="4"] #left [data-do="share"]{width:var(--round);padding:0;font-size:0}
+  [data-page="4"] #left [data-do="share"] svg{width:24px;height:24px}
+}
+@media(max-width:410px){
+  [data-page="4"] #left:has([data-do="share"]) [data-do="demo"]{display:none}
+}
+@media(max-width:480px){
+  [data-page="4"] #tools{gap:5px}
+  #tools .bowl,[data-page="4"] #tools button{font-size:13px;padding:0 .6em;gap:.12em}
+  #tools .bowl img{width:38px;margin-left:-.42em}
+  .pondCards{gap:6px}
+  .pondCards button{font-size:14px}
+}
+@media(max-height:540px) and (orientation:landscape){
+  [data-page="4"] #tools{top:73%;right:auto;left:50%;transform:translate(-50%,-50%);flex-direction:row}
+  [data-page="4"] #cue{top:60%!important}
+}
+
+/* Fifth page, optional games at the water's edge. */
+#tools .waterTile img{width:2.15em;height:2em;object-fit:contain;filter:drop-shadow(0 2px 2px #13231360)}
+#tools .shoreBack{background:#13342a9c}
+.pondSymbol img.duck,.pondSymbol img.mother,.photo.ducks img{transform:none}
+.photo.ducks img{width:65%;filter:drop-shadow(0 6px 3px #143d38a1)}
+[data-play="rain"] #cue{left:73%!important;top:60%!important}
+@media(max-aspect-ratio:11/10){
+  [data-play="rain"] #cue{left:50%!important;top:73%!important}
+}
+@media(max-width:650px){
+  [data-page="4"] #tools:has(.waterTile){width:96%;justify-content:center;gap:4px}
+  [data-page="4"] #tools:has(.waterTile) button{flex:1;flex-direction:column;padding:.4em .1em;gap:.08em;max-width:110px;border-radius:18px;line-height:1.4}
+  [data-page="4"] #tools:has(.waterTile) svg,#tools .waterTile img{height:1.64em;width:1.8em}
+}
+@media(max-width:480px) and (orientation:portrait){
+  [data-page="4"] #cue{top:70.5%!important}
+  [data-page="4"] #tools{top:80%}
+}
+@media(max-height:540px) and (orientation:landscape){
+  [data-page="4"] #tools button{min-height:40px;padding:0 .7em}
+  [data-page="4"] #tools:has(.waterTile) button{flex-direction:row;gap:.23em}
+}
+
+/* A side trip from the woodland page. */
+.orchardLink img{height:1.86em;width:1.86em;object-fit:contain}
+.pondSymbol img:is(.ruby,.rubyCut,.granny,.grannyCut){height:2.1em;width:2.1em;transform:rotate(7deg)}
+.pondSymbol img.little{height:1.47em;width:1.47em}
+.pondSymbol img.wicker{transform:none}
+[data-play="picnic"] #shade{background:linear-gradient(180deg,#222d20a8,transparent 46%,transparent 59%,#11261b8c),radial-gradient(ellipse 54% 41% at 10% 13%,#131f15c9,transparent)}
+[data-play="wash"] #shade,[data-play="orchard"] #shade{background:linear-gradient(180deg,#202c2269,transparent 38%,transparent 65%,#261d1194),radial-gradient(ellipse 47% 47% at 10% 13%,#132519d6,transparent)}
+[data-play="orchard"] #cue,[data-play="wash"] #cue,[data-play="picnic"] #cue{background:#172d21a8;padding:.38em .84em;border-radius:3em;text-shadow:none}
+[data-page="1"] #tools button{background-color:#172c21ab}
+[data-play="orchard"] #backdrop,[data-play="wash"] #backdrop{filter:blur(3px) saturate(.84);transform:scale(1.02)}
+[data-page="1"] #tools button.bright{background:var(--paper)}
+@media(hover:hover){
+  [data-page="1"] #tools button:hover{background:var(--paper);color:var(--ink)}
+}
+@media(max-width:600px){
+  [data-page="1"] #tools{width:97%;justify-content:center;gap:4px}
+  [data-page="1"]:not([data-play=""]) #tools{top:80%}
+  [data-page="1"]:not([data-play=""]) #line{font-size:clamp(15px,4.65vw,21px)}
+  [data-page="1"] #tools button{flex-direction:column;min-width:0;padding:.46em .6em;gap:.09em;height:55px;line-height:1.3;border-radius:17px;font-size:13px}
+  .chapters+.row button{font-size:13px;gap:.16em;padding:0 .5em}
+  [data-play="orchard"] #cue,[data-play="wash"] #cue,[data-play="picnic"] #cue{font-size:13px}
+}
+@media(max-height:540px) and (orientation:landscape){
+  [data-page="1"] #tools{right:auto;left:50%;transform:translate(-50%,-50%);flex-direction:row;top:74%}
+  [data-page="1"] #tools button{min-height:40px;padding:0 .6em}
+  [data-page="1"] #tools button svg,[data-page="1"] #tools button img{display:none}
+  [data-play="picnic"] #cue{top:33%!important}
+  [data-page="1"] #tools:has([data-do="repick"]){left:63%}
+}
+
+/* Keep the artwork, touch targets and accessible button names in picture mode. */
+.photo.beetle img:last-child{position:absolute;top:39%;left:64%;width:18%;height:21%;transform:rotate(-27deg)}
+.textSettings{padding:.8em 1em;margin-bottom:1.1em;background:#f2e9d5;border-radius:17px}
+dialog:has(.narrator) .textSettings label{margin:0;font-weight:600;gap:.5em}
+.textSettings select{background:#fffcf3;padding:.4em .65em}
+.textSettings p{margin:.55em 0 0;line-height:1.55}
+#story.fading:not(:has(.pondSymbol)){opacity:0;transition:opacity .4s}
+.pictures #story:not(:has(.pondSymbol)){display:none}
+.pictures :is(#heading,#cue span,#keys,#index i,#lily span,#notice){display:none}
+.pictures #line:has(.pondSymbol){font-size:0;padding:5px;border-radius:16px}
+.pictures #line .pondSymbol{font-size:clamp(18px,2.6vmin,30px)}
+.pictures #stage :is(header,footer,#tools) button,.pictures #stage #sun{
+  width:var(--round);height:var(--round);min-height:var(--round);min-width:var(--round);
+  padding:0;font-size:0;gap:0;border-radius:50%
+}
+.pictures #stage :is(header,footer,#tools,#sun) svg{display:block;width:calc(var(--round) * .48);height:calc(var(--round) * .48)}
+.pictures #stage #tools button img{display:block;margin:0;width:calc(var(--round) * .76);height:calc(var(--round) * .76);object-fit:contain}
+.pictures #stage #tools .bowl span{display:none}
+.pictures #stage #sun{width:calc(var(--round) * 1.32);height:calc(var(--round) * 1.32)}
+.pictures #stage #sun svg{width:calc(var(--round) * .72);height:calc(var(--round) * .72)}
+.pictures #cue:not(.palm){display:none}
+.pictures #stage #tools{gap:clamp(7px,1.6vw,21px);width:auto;left:50%;right:auto;transform:translate(-50%,-50%);flex-direction:row}
+.pictures #stage #tools button{flex:none}
+#tools [data-do="bug"] img{width:1.92em;height:1.92em}
+#tools [data-do="bug"][aria-pressed="true"]{background:#f4e3b8;color:#3a4126;border-color:#fffeef}
+@media(max-height:540px) and (orientation:landscape){
+  .pictures #stage #tools{top:73%}
+  .pictures #stage #sun{width:46px;height:46px}
+  [data-page="1"] #tools [data-do="bug"] img{display:none}
+}
+@media(max-width:410px){
+  .pictures #stage #left [data-do="demo"]{display:inline-flex}
+}
+@media(max-width:360px){
+  [data-page="1"] #tools button{padding-inline:.42em}
+  .pictures #stage #tools{gap:5px}
+}
+
+.echoLinks{display:flex;justify-content:center;gap:7px;flex-wrap:wrap}
+.echoLinks button{font-size:.84em;padding:0 .72em}
+body:is([data-play="peek"],[data-play="slide"],[data-play="clip"],[data-play="blocks"],[data-play="memory"]) #shade{
+  background:linear-gradient(#171f1a5e,transparent 44%,transparent 66%,#171b16a6),radial-gradient(ellipse 55% 42% at 8% 11%,#281c11a8,transparent)
+}
+[data-play="memory"] #story:not(:has(.pondSymbol)),[data-play="memory"] #index span{display:none}
+[data-play="memory"] #stage :is(header,footer) button{width:var(--round);height:var(--round);min-height:var(--round);padding:0;font-size:0;gap:0}
+[data-play="memory"] #stage :is(header,footer) svg{display:block;width:calc(var(--round)*.48);height:calc(var(--round)*.48)}
+[data-play="memory"] #index i{display:none}
+[data-play="echo"] #heading{font-size:clamp(24px,4.94vmin,56px)}
+@media(max-width:740px),(max-height:540px){
+  [data-play="echo"] #story h1{font-size:clamp(20px,5.75vmin,32px)}
+  [data-play="echo"] #story #line{font-size:16px}
+  [data-play="echo"] #story{top:max(13vh,55px)}
+  [data-play="echo"] #tools button{min-height:42px}
+  [data-play="wash"] #tools button{padding-inline:.21em}
+  [data-page="4"] #tools:has(.waterTile) button{font-size:12px}
+  [data-play="peek"] #tools button svg,[data-play="slide"] #tools button svg{display:block}
+  [data-play="echo"] #right button.bright,[data-play="slide"] #right button.bright,[data-play="peek"] #right button.bright{padding-inline:.65em}
+}
+
+/* The child sees light, then a single still illustration. */
+#evening,#dusk,#lake{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#evening{background:linear-gradient(170deg,rgba(255,167,65,calc(.09 + var(--set)*.22)),#ffb94908 57%,rgba(89,38,49,calc(var(--set)*.23)))}
+.littleSun{position:absolute;top:max(4.4vh,env(safe-area-inset-top));left:50%;width:calc(var(--round)*1.46);height:var(--round);transform:translateX(-50%);overflow:hidden;border-bottom:2px solid #fff0bc;border-radius:50% 50% 4px 4px;background:linear-gradient(transparent,#7c452579);filter:drop-shadow(0 2px 3px #4c2e1680)}
+.littleSun:before{content:"";position:absolute;top:calc(3% + var(--set)*77%);left:24%;width:52%;aspect-ratio:1;border-radius:50%;background:#ffeba0;box-shadow:0 0 16px 6px #ffb75c99}
+#dusk{pointer-events:auto;touch-action:none;background:#463e3e}
+#dusk button{position:absolute;top:max(4.4vh,env(safe-area-inset-top));right:var(--gutter);background:#2433318c;color:#fff6da}
+#stage[inert]{pointer-events:none}
+@media(max-width:540px){
+  .littleSun{top:16%;left:89%}
+}
+.restOut{margin-top:.7em}
+.familyGuide .guideTabs button{padding:0 .8em}
+.outside{padding:1em 1.28em;background:linear-gradient(120deg,#e6ecd7,#edf1e2);border-radius:20px;margin:1em 0}
+.outTitle{display:flex;align-items:center;gap:1em;margin-bottom:.55em}
+.outTitle img{width:3.7em;height:3.7em;object-fit:contain;transform:rotate(-19deg);filter:drop-shadow(0 4px 3px #925e3844)}
+.outTitle small,.lifeEntry small{font-size:.8em;letter-spacing:.05em;color:#626344}
+.outTitle h3{font:600 1.45em/1.38 var(--serif);margin:0}
+.outside p{color:#2a4537;margin:.28em 0;line-height:1.55}
+.outside .reply{font-weight:600}
+.lookFor{border-top:1px solid #a5b19175;margin-top:.65em;padding-top:.68em;display:flex;align-items:baseline;gap:1.15em}
+.lookFor b{flex:none}
+.lookFor p{margin:0}
+.outside .outSkills{margin:.5em 0 0;font-size:.82em;color:#657253}
+.visitChoice,.visitFoot,.lifeWrite{display:flex;align-items:center;justify-content:space-between;gap:.7em}
+.visitFoot{margin-top:.95em}
+.visitChoice .row{gap:.28em}
+.visitChoice button{min-height:44px}
+.nextVisit{margin:1em 0}
+.eveningPhoto{height:clamp(94px,23vh,210px);border-radius:18px;background-size:cover;background-position:center 47%;margin-bottom:1.3em}
+.lifeQuestion{background:#e6eddd;padding:.78em 1em;border-radius:14px}
+.life fieldset{padding:0;border:0;display:flex;flex-wrap:wrap;gap:7px;margin:.84em 0}
+.life legend{margin-bottom:.5em;font-weight:600}
+.life label{font-size:.92em;margin:0;cursor:pointer;gap:.5em}
+.life input:not([type=text]){accent-color:#42694c;appearance:auto;width:18px;height:18px;margin:0}
+.life fieldset label{padding:0 .85em;background:#faf3e2;border:1px solid #a191684d;border-radius:18px}
+.life fieldset label:has(:checked){background:#dfebd2;border-color:#8eac78}
+.lifeWrite input{flex:1;width:0;min-height:46px;border:1px solid #9a987c80;border-radius:12px;background:#fffef8;cursor:text;padding:.2em .86em;user-select:text;-webkit-user-select:text}
+.life .remember{margin:.65em 0 -.5em}
+.lifeHistory h3{margin-bottom:.48em}
+.lifeEntry{padding:.65em 1em;background:#f2ead6;border-radius:12px;margin-bottom:.46em;overflow-wrap:anywhere}
+.lifeEntry p{margin:.08em 0}
+.life .visitFoot details{font-size:.9em;color:#7e4a34;text-align:right}
+@media(max-width:780px){
+  .familyGuide .guideTabs button{padding:0 .45em;font-size:.88em}
+  .familyGuide .dialogHead{gap:7px}
+}
+@media(max-width:540px){
+  .familyGuide .guideTabs button{padding:0 .18em;font-size:.82em}
+  .visitChoice{align-items:start;flex-direction:column}
+  .visitChoice button,.lifeWrite button{padding:0 .7em}
+  .outside{padding:.8em}
+  .lookFor{display:block}
+  .lifeWrite input{font-size:16px}
+  .life fieldset label{padding:0 .55em;font-size:.86em}
+  .guideTabs{flex-wrap:wrap}
+}
+
+/* Rain walk. The framing leaves the lamp, both pegs and the spare blocks clear. */
+.walkTitle{font:600 1.13em/1.5 var(--serif);letter-spacing:.04em}
+.walkLinks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:.5em 0 1.1em}
+.walkLinks button{display:grid;gap:4px;padding:3px 3px 5px;font-size:.82em;border-radius:11px;justify-content:stretch}
+.walkLinks canvas{width:100%;border-radius:8px}
+.walking #backdrop{filter:blur(20px) brightness(.46);transform:scale(1.15)}
+.walking #shade{background:none}
+.walking header{top:max(env(safe-area-inset-top),calc(5vh - var(--round)*.5),4px)}
+.walking footer{bottom:max(env(safe-area-inset-bottom),calc(5vh - var(--round)*.5),4px)}
+.walking #story{top:0;left:50%;transform:translateX(-50%);text-align:center;white-space:nowrap}
+.walking #heading{display:none}
+.walking #line{font-size:clamp(17px,2.45vh,29px);margin:0;min-height:max(10vh,54px)}
+.walking #line:has(.pondSymbol){min-height:0;margin-top:1vh}
+.walking #line .pondSymbol{font-size:17px}
+.walking #stage #index,.walking #stage footer button{background-color:#172c22a8}
+.walking #stage footer button.bright{background-color:var(--paper);color:var(--ink)}
+@media(max-aspect-ratio:6/5){
+  .walking #story{top:13%}
+}
+@media(max-width:740px),(max-height:540px){
+  .walking #stage :is(header,footer) button{width:var(--round);height:var(--round);min-height:var(--round);padding:0;font-size:0;gap:0}
+  .walking #stage :is(header,footer) svg{width:calc(var(--round)*.48);height:calc(var(--round)*.48)}
+  .walking #line{font-size:16px}
+  .walking #dots{gap:5px}
+  .walkLinks{gap:3px}
+  .walkLinks button{font-size:12px}
+}
+.trafficSign{background:#327350;color:white}
+.trafficSign.stop{background:#b83f2e}
+.trafficSign svg{width:65%;height:65%}
+.walking.pictures .pondCards button{font-size:0;gap:0}
+.walking.pictures .pondCards button>.pondSymbol{font-size:20px}
+.walking.pictures .pondCards button>svg{width:33px;height:33px}
+.walking:has(#evening:not([hidden])) #story:not(:has(.pondSymbol)){visibility:hidden}
+.walking:has(#story .pondSymbol) .littleSun{visibility:hidden}
+@media(hover:hover){
+  .walking #stage #index:hover,.walking #stage footer button:hover{background-color:var(--paper);color:var(--ink)}
 }

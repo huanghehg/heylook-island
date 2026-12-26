@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>树叶怎么长脚了？ · 看呀岛雨后篇</title>
+<style>
+*{box-sizing:border-box}
+:root{--paper:#faf6eb;--ink:#213f36;--green:#28594e;--soft:#556154;--rust:#96542b;--rule:#ded9c7;--serif:"Songti SC","STSong","Noto Serif CJK SC",serif}
+body{margin:0;background:var(--paper);font:16px/1.72 "PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+button,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation;color:inherit;font:inherit;cursor:pointer}
+button{border:none;background:none;padding:0}
+button:focus-visible,a:focus-visible{outline:3px solid #bc7821;outline-offset:3px}
+button:disabled{cursor:default}
+button:enabled:hover,.story a:hover{color:var(--rust)}
+h1,h2,h3,p,figure{margin:0}
+main{width:min(94%,1420px);margin:auto;padding:0 0 32px}
+header,header div,.bar,nav,.credit,.switch,.advance{display:flex;align-items:center}
+header,.bar,.credit,.advance{justify-content:space-between}
+header{padding:19px 0 15px;border-bottom:1px solid var(--rule)}
+header div{gap:14px}
+#read{background:var(--green);color:var(--paper);border-color:var(--green)}
+#read:hover{background:#1c483c}
+.reader-tools{display:none}
+.reading{background:#20261f;overflow:hidden}
+.reading header,.reading .bar,.reading aside,.reading .credit,.reading .switch,.reading figcaption,.reading .advance{display:none}
+.reading figure{position:fixed;inset:0;display:grid;place-items:center}
+.reading .board{width:min(100vw,166.666vh);width:min(100vw,166.666dvh);border-radius:0}
+.reading .reader-tools{display:flex;gap:12px;position:fixed;z-index:1;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right))}
+.reader-tools button{width:46px;height:46px;display:grid;place-items:center;background:#18241ab8;color:#fffdf0;border-radius:50%}
+.reader-tools button:hover{color:white;background:#15251f}
+.reader-tools button:disabled{visibility:hidden}
+.reader-tools svg{width:25px;height:25px}
+header img{width:42px;transform:rotate(-19deg)}
+header b{font:700 23px/1.4 var(--serif);letter-spacing:.1em}
+header small,.about{font-size:13px;color:var(--soft);letter-spacing:.1em}
+header small{border-left:1px solid #b5b19a;padding-left:16px}
+.about{display:flex;align-items:center;gap:7px;border:1px solid #c6cbba;min-height:42px;padding:0 17px;border-radius:23px}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.bar{gap:15px;margin:26px 0 28px}
+h1{font:700 clamp(27px,3vw,43px)/1.25 var(--serif);letter-spacing:.035em}
+nav{align-self:stretch;justify-content:flex-end;gap:6px}
+nav button{white-space:nowrap;padding:0 clamp(10px,1.4vw,23px);min-height:48px;font-size:16px;display:flex;align-items:center;gap:8px;border-radius:10px}
+nav button i{font:italic 17px Georgia,serif;color:var(--rust)}
+nav button[aria-current=true]{background:var(--green);color:#fffbe9}
+nav button[aria-current=true] i{color:#e8ce98}
+.story{display:grid;grid-template-columns:minmax(0,1.64fr) minmax(356px,1fr);gap:clamp(24px,3.15vw,53px)}
+figure{min-width:0}
+.board{display:block;border-radius:21px;overflow:hidden;width:100%;background:#e8e1ce;box-shadow:0 7px 20px #50361712;line-height:0}
+canvas{display:block;width:100%;height:auto;aspect-ratio:5/3}
+.switch{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:17px}
+.switch button{display:flex;gap:10px;align-items:center;text-align:left;padding:8px;border-radius:12px;color:#586559;border:1px solid transparent;font-size:15px;line-height:1.4}
+.switch button canvas{width:40%;border-radius:7px;flex:none}
+.switch button[aria-pressed=true]{background:#f0e8d5;border-color:#b39d74;color:#663b21;font-weight:600}
+figcaption{padding:16px 3px 0;min-height:75px;font-size:16px;line-height:1.75}
+figcaption b{font:italic 17px/1.7 Georgia,serif;letter-spacing:.035em;color:var(--rust);margin-right:1em}
+.advance{margin:13px 0 0;padding:13px 0;border-top:1px solid var(--rule);gap:10px}
+.advance button{display:flex;align-items:center;gap:4px;justify-content:center;min-height:44px;white-space:nowrap;font-weight:500}
+.advance button:disabled{opacity:.36}
+.advance span{font-size:13px;color:#636955;text-align:center}
+.chapter{display:flex;gap:15px;align-items:center;font-size:14px;color:var(--rust);letter-spacing:.09em}
+.chapter i{font:italic 41px Georgia,serif;line-height:1.12}
+.chapter:after{content:"";height:1px;background:var(--rule);flex:1}
+h2{font:700 clamp(25px,2.15vw,33px)/1.35 var(--serif);letter-spacing:.03em;margin:13px 0 9px}
+.hook{font:500 18px/1.75 var(--serif)}
+.voice{display:flex;align-items:center;gap:12px;border-left:3px solid #c48545;margin:19px 0 22px;padding:12px 14px;background:linear-gradient(90deg,#f1e5cd,transparent);font:600 19px/1.55 var(--serif);color:#794823}
+.notes{display:grid;gap:15px}
+.notes p{font-size:15px;color:#414c40}
+.notes strong{font-weight:600;color:var(--green);margin-right:.75em;white-space:nowrap}
+details{margin-top:20px;border-top:1px solid var(--rule);padding:10px 0}
+summary{font-size:14px;font-weight:600;cursor:pointer;padding:6px 0;color:var(--green)}
+details p{font-size:14px;color:var(--soft);padding-top:7px}
+.skills{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.skills span{padding:5px 11px;border-radius:5px;background:#e4ebdc;color:#30584a;font-size:13px;white-space:nowrap}
+.skills b{font-weight:500;margin-right:.35em}
+.credit{margin-top:20px;gap:16px;color:#697261;font-size:13px;border-top:1px solid var(--rule);padding-top:17px}
+.credit b{font-weight:500;color:#734727}
+dialog{border:none;padding:30px;border-radius:24px;color:var(--ink);background:var(--paper);width:min(91vw,560px);font-size:16px}
+dialog::backdrop{background:#0f2b28a8}
+dialog h2{margin-top:0}
+dialog p{margin-top:15px}
+dialog button{background:var(--green);border-radius:25px;color:white;padding:10px 25px;margin-top:20px}
+dialog button:enabled:hover{color:#fadaad}
+@media(max-width:1080px){
+ .story{grid-template-columns:minmax(0,1.45fr) minmax(320px,1fr);gap:24px}
+ nav button{font-size:15px;padding:0 11px}
+ .switch{gap:5px}.switch button{flex-direction:column;padding:6px;gap:6px}.switch button canvas{width:100%}
+ .bar{margin:21px 0}
+}
+@media(max-width:880px){
+ .story{display:block}
+ .bar{display:block;margin:18px 0}
+ nav{justify-content:space-between;margin-top:12px;gap:3px}
+ nav button{justify-content:center;flex:1}
+ .switch button{flex-direction:row;padding:7px}.switch button canvas{width:43%}
+ .advance{margin-top:8px}
+ figcaption{min-height:0}
+ aside{margin-top:18px}
+ .credit{align-items:flex-start}
+}
+@media(max-width:590px){
+ main{width:92%}
+ header{padding:13px 0 10px}
+ header small{display:none}
+ header div{gap:8px}
+ header b{font-size:19px}
+ header img{width:32px}
+ .about{font-size:12px;padding:0 12px;min-height:40px;gap:4px;letter-spacing:0}
+ .about svg{width:17px}
+ nav button{font-size:14px;gap:2px;flex-direction:column;padding:5px 3px}
+ nav button i{font-size:14px}
+ .switch button{flex-direction:column;font-size:13px;padding:5px}
+ .switch button canvas{width:100%}
+ .board{border-radius:12px}
+ .switch{margin-top:11px}
+ .advance span{font-size:12px}
+ .advance button{font-size:14px}
+ .credit{display:block}
+ .credit b{display:block;margin-top:7px}
+}
+</style>
+<main>
+  <header>
+    <div><img id="mark" alt=""><b>看呀岛</b><small>雨后篇 · 分镜稿</small></div>
+    <div><button class="about" id="read"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m4 17 5-5 3 3 3-4 5 6"/><circle cx="9" cy="9" r="1"/></svg>只看图</button>
+    <button class="about" id="how"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5q6-3 10 0 4-3 10 0v15q-5-3-10 0-5-3-10 0Z M12 5v15"/></svg>设计说明</button></div>
+  </header>
+  <div class="bar"><h1>树叶怎么长脚了？</h1><nav aria-label="选一幕"></nav></div>
+  <div class="story">
+    <figure>
+      <button class="board" id="board" aria-label="查看下一幅分镜"><canvas id="picture" width="1200" height="720"></canvas></button>
+      <div class="reader-tools">
+        <button id="prevPicture" aria-label="上一幅图"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+        <button id="exit" aria-label="回到家长分镜"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+      </div>
+      <div class="switch" aria-label="选择画面"></div>
+      <figcaption aria-live="polite"></figcaption>
+      <div class="advance">
+        <button id="back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3m7-7-7 7 7 7"/></svg>上一幅</button>
+        <span id="tip"></span>
+        <button id="next">下一幅<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></button>
+      </div>
+    </figure>
+    <aside></aside>
+  </div>
+  <div class="credit"><span>分镜可翻页，拖动等玩法仍在设计中。只挑一幕看也可以。</span><b>五幕故事　／　十五幅分镜</b></div>
+</main>
+<dialog aria-labelledby="design">
+  <h2 id="design">一片叶子，两只小脚</h2>
+  <p>雨停了，一片树叶竟然从水洼里走了出去。前两幕让孩子发现叶子下的秘密，接着请她带小鸭逛积木小镇。灯光暗下去时，家长用两根手指把小脚接到生活里。</p>
+  <p>这是给大人看的分镜设计。想一起看时，先选一幕，再点「只看图」。轻点画面翻页，右上角返回家长页。第三幕中，点桥把桥垫高，点小鸭让它低头，只看选中的那种走法。其他动作写在陪玩建议里，可以用手演给她看。</p>
+  <p>给孩子的画面只留下场景和动作。家长可以接一句话，也可以保持安静。手势、拉手、递东西、说一个词或拒绝都值得回应。这里不记录点击，也不给孩子打分。</p>
+  <p>如果接入绘本，沿用现有的时长、减少动态和安静收尾设置。到点可以从任一幕直接合书，不必看完五幕。</p>
+  <button id="close">回到分镜</button>
+</dialog>
+<script>
+'use strict'
+const scenes=@@scenes@@
+const assets=@@assets@@
+@@art@@
+const $=id=>document.getElementById(id)
+const nav=document.querySelector('nav')
+const strip=document.querySelector('.switch')
+const aside=document.querySelector('aside')
+const images={}
+const number=n=>String(n).padStart(2,'0')
+let index=-1,solution=7
+const reading=()=>document.body.classList.contains('reading')
+function read(on){
+  document.body.classList.toggle('reading',on)
+  const focus=on?($('board').disabled?$('exit'):$('board')):$('read')
+  focus.focus({preventScroll:true})
+}
+function advance(event){
+  // In picture mode the two possible solutions never play back-to-back.
+  if(reading()&&index===6&&event?.detail){
+    const frame=$('picture').getBoundingClientRect()
+    const x=(event.clientX-frame.left)/frame.width
+    const y=(event.clientY-frame.top)/frame.height
+    const bridge=y<.44||x<.30||x>.71
+    return turn(bridge?8:7)
+  }
+  turn(reading()&&index===7?9:index+1)
+}
+function previous(){
+  if(reading()&&index===9)return turn(solution)
+  turn(reading()&&index===8?6:index-1)
+}
+function turn(n){
+  if(n<0||n>=scenes.length*3)return
+  const scene=Math.floor(n/3),beat=n%3,s=scenes[scene]
+  if(Math.floor(index/3)!==scene){
+    const expanded=aside.querySelector('details')?.open
+    nav.querySelectorAll('button').forEach((el,i)=>el.setAttribute('aria-current',i===scene))
+    strip.innerHTML=s.beats.map(([name])=>'<button><canvas width="300" height="180" aria-hidden="true"></canvas>'+name+'</button>').join('')
+    strip.querySelectorAll('button').forEach((el,i)=>{
+      const ctx=el.querySelector('canvas').getContext('2d')
+      ctx.scale(.25,.25);paint(ctx,images,scene,i)
+      el.onclick=()=>turn(scene*3+i)
+    })
+    const row=(title,body)=>'<p><strong>'+title+'</strong>'+body+'</p>'
+    aside.innerHTML=`<div class="chapter"><i>${number(scene+1)}</i>${s.place}</div>
+      <h2>${s.title}</h2><p class="hook">${s.hook}</p>
+      <div class="voice">「${s.line}」</div>
+      <div class="notes">${row('玩法设想',s.start)+row('你加入',s.join)+row('留意看',s.watch)+row('放下平板',s.home)}</div>
+      <details ${expanded?'open':''}><summary>换个玩法 · 对应能力</summary>
+        <p>${s.vary}</p>
+        <div class="skills">${s.skills.map(([k,t])=>'<span><b>'+k+'</b>'+t+'</span>').join('')}</div>
+        <p>${s.why}</p><p>${s.out}</p>
+      </details>`
+  }
+  if(n===7||n===8)solution=n
+  index=n
+  strip.querySelectorAll('button').forEach((el,i)=>el.setAttribute('aria-pressed',i===beat))
+  const canvas=$('picture')
+  paint(canvas.getContext('2d'),images,scene,beat)
+  canvas.setAttribute('aria-label',s.beats[beat][1])
+  document.querySelector('figcaption').innerHTML='<b>'+number(n+1)+' / 15</b>'+s.beats[beat][1]
+  $('tip').textContent=scene===2?'后两幅是不同的过桥办法':n===14?'两只小脚，交给你了。':'轻点画面或用方向键翻看'
+  $('prevPicture').disabled=$('back').disabled=n===0
+  $('board').disabled=$('next').disabled=n===14
+}
+function start(){
+  $('mark').src=assets.maple
+  scenes.forEach((s,i)=>{
+    const el=document.createElement('button')
+    el.innerHTML='<i>'+number(i+1)+'</i>'+s.short
+    el.onclick=()=>turn(i*3)
+    nav.append(el)
+  })
+  $('read').onclick=()=>read(true)
+  $('exit').onclick=()=>read(false)
+  $('board').onclick=$('next').onclick=advance
+  $('prevPicture').onclick=$('back').onclick=previous
+  const dialog=document.querySelector('dialog')
+  $('how').onclick=()=>dialog.showModal()
+  $('close').onclick=()=>dialog.close()
+  document.addEventListener('keydown',e=>{
+    if(dialog.open||e.repeat||e.altKey||e.metaKey||e.ctrlKey)return
+    if(e.key==='Escape'&&reading())read(false)
+    if(e.key==='ArrowRight')advance()
+    if(e.key==='ArrowLeft')previous()
+  })
+  turn(0)
+}
+Promise.all(Object.entries(assets).map(async([key,src])=>{
+  const image=images[key]=new Image()
+  image.src=src
+  await image.decode()
+})).then(start)
+</script>
+</html>
